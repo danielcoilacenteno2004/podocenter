@@ -6,7 +6,7 @@ aplicación quedó bien configurada, y que el secreto no vuelve a salir de la
 base, ni en claro dentro de ella.
 """
 import pytest
-from django.db import connection
+from django.db import IntegrityError, connection, transaction
 from rest_framework.test import APIClient
 
 from apps.core.models import RegistroAuditoria
@@ -165,6 +165,17 @@ def test_el_secreto_y_los_codigos_no_se_guardan_en_claro(cliente, gerente):
     assert len(resumenes) == 10
     for codigo in confirmacion.data["codigos_recuperacion"]:
         assert all(codigo not in r and codigo.replace("-", "") not in r for r in resumenes)
+
+
+@pytest.mark.django_db
+def test_la_base_rechaza_un_factor_activo_sin_secreto(gerente):
+    # Con el factor activo y sin secreto ningún código es válido: la cuenta
+    # queda fuera sin remedio, y si es la del administrador de plataforma
+    # nadie puede reiniciarla. Pasó con los datos de demostración anteriores
+    # a RF18; la base lo impide aunque un script escriba directo en la tabla.
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Usuario.objects.filter(pk=gerente.pk).update(segundo_factor_activo=True,
+                                                     secreto_totp="")
 
 
 @pytest.mark.django_db

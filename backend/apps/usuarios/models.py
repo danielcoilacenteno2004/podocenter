@@ -82,7 +82,14 @@ class Usuario(AbstractBaseUser, PermissionsMixin, SelloDeTiempo):
                 condition=models.Q(rol="ADMIN_PLATAFORMA", centro__isnull=True)
                 | ~models.Q(rol="ADMIN_PLATAFORMA") & models.Q(centro__isnull=False),
                 name="ck_usuario_centro_segun_rol",
-            )
+            ),
+            # Un factor activo sin secreto no acepta ningún código: la cuenta
+            # queda fuera, y si es la del administrador de plataforma, nadie
+            # puede reiniciarla.
+            models.CheckConstraint(
+                condition=models.Q(segundo_factor_activo=False) | ~models.Q(secreto_totp=""),
+                name="ck_usuario_factor_activo_con_secreto",
+            ),
         ]
 
     def __str__(self) -> str:
