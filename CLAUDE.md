@@ -23,7 +23,7 @@ dicho de verdad.
 
 ```bash
 # base de datos
-docker compose -f infra/docker-compose.yml up -d        # PostgreSQL 17
+docker compose -f infra/docker-compose.yml up -d db     # PostgreSQL 17
 
 # backend
 python -m venv .venv && source .venv/bin/activate       # Python 3.12
@@ -62,7 +62,7 @@ del 10/12/2026 tiene a `podo` como superusuario: con él, las pruebas de
 aislamiento entre centros fallan y el orden por apellidos también. El script
 solo corre al crear el volumen, así que hay que recrearlo, lo que **borra la
 base local**: `docker compose -f infra/docker-compose.yml down -v`, luego
-`up -d`, `migrate` y `cargar_demo`.
+`up -d db`, `migrate` y `cargar_demo`.
 
 ## Python 3.12, no otra versión
 
