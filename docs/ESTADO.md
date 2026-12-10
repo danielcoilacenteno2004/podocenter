@@ -16,6 +16,13 @@ Corte: 12 de noviembre de 2026. Primera entrega comprometida: **12/11/2026**.
 > DEF-25, el bloqueo tras cinco contraseñas erradas; DEF-26, las dependencias
 > vulnerables del cliente; y DEF-27, la cabecera CSP. La evidencia, antes y
 > después de la corrección, está en `docs/pruebas/evidencia/`.
+>
+> **Actualización del 10/12/2026.** El trabajo del 25/11 y del 26/11 ya tiene
+> commit (RF18 `8238f4a`, RF16 `a5f7be9`, RF07 `d97027d`; DEF-25 `b792865`,
+> DEF-26 `33732e7`, DEF-27 `5e5ecf4`) y está en `feat/rf16-rf07-rf18`,
+> **todavía no en `main`**. La fecha de la primera entrega (12/11) ya pasó
+> sin despliegue ni validación con la usuaria. Las cifras marcadas «10/12»
+> son de esta revisión; lo que se encontró y corrigió está en la sección 5.
 
 ## 1. El riesgo principal
 
@@ -36,7 +43,7 @@ Contra eso, el estado real es:
 | Servicios | Terminado: pantallas P15/P26, duración de 10 a 240 minutos (Tabla 24) e **insumos habituales** de cada servicio (CC-14) |
 | Inventario (adelantado de la segunda entrega) | Stock por sede (P12) con el **mínimo editable en línea** por la administradora (CU05), movimientos de Entrada, Ajuste o Merma (P13), disponibilidad entre sedes (P14) y **salida automática** por los insumos de cada atención. Alta, edición y baja de productos desde P12: **no figura entre las 29 pantallas de la Práctica 7**, se añadió porque sin ella un centro nuevo no podía llenar su inventario |
 | **Atenciones** | **Casi completo.** Registro de la atención con monto cobrado, **insumos consumidos** (precargados de los habituales del servicio) y su salida de stock en la misma transacción (P11); registro diario (P16). Falta lo de la sección «No construido» |
-| Desplegado en producción | **No**: la infraestructura está lista y revisada (`docs/DESPLIEGUE.md`), pero nada corre en la nube y las imágenes no se han construido (la máquina de desarrollo no tiene Docker) |
+| Desplegado en producción | **No**: la infraestructura está lista y revisada (`docs/DESPLIEGUE.md`), pero nada corre en la nube y las imágenes de producción no se han construido. Desde el 10/12 la máquina de desarrollo tiene Docker, así que ya no es lo que lo impide |
 | Validado con la usuaria | **No**: la prueba de usabilidad está diseñada, no aplicada |
 
 ### Qué tiene y qué no tiene Atenciones
@@ -117,6 +124,11 @@ válida para el RNF02 es la que se haga con la podóloga.
   la suite (siembra distinto antes o después de las 17:00). **26/11, tras
   corregir DEF-25 a DEF-27: 408 pruebas en verde, 96.50 % de sentencias y
   88.16 % de ramas** (`docs/pruebas/evidencia/texto/E02-correccion.txt`).
+  **10/12, tras las correcciones de la sección 5: 409 pruebas en verde,
+  96.47 % de sentencias (2920 de 3027) y 88.16 % de ramas (499 de 566)**,
+  con Python 3.12.16 y PostgreSQL 17.11 en el contenedor de desarrollo, con
+  el rol sin privilegios y collation ICU `es-PE`; sin evidencia guardada en
+  `docs/pruebas/`.
 - **Panel del día (P04) con cifras que cuadran.** Lo cobrado sale del mismo
   cálculo que el registro diario (P16), así que las dos pantallas dan la
   misma cifra; la ocupación se mide contra la capacidad real de la sede
@@ -142,7 +154,10 @@ válida para el RNF02 es la que se haga con la podóloga.
   versión mayor salvo `vitest`, que no tiene pruebas (DEF-24). El
   `package-lock.json` se regeneró con npm 11, porque npm 10 falla al resolver
   las dependencias opcionales de `vitest` 4; `npm ci` con npm 10, el del
-  pipeline y de la imagen de Nginx, lo instala sin errores.
+  pipeline y de la imagen de Nginx, lo instala sin errores. **10/12:**
+  `npm audit --omit=dev` sigue en 0, pero `npm audit` da **1 crítica de
+  desarrollo** que el 26/11 no aparecía: `cross-spawn` 7.0.6, que llega por
+  `eslint` y afecta a Windows. No llega a producción; está sin corregir.
 - **Bloqueo tras cinco contraseñas erradas seguidas** (26/11, DEF-25): la
   cuenta queda bloqueada 15 minutos y no entra ni con la correcta, en la API y
   en `/admin/`; un correo inexistente nunca se bloquea, para no delatar qué
@@ -165,14 +180,14 @@ válida para el RNF02 es la que se haga con la podóloga.
   Comprueban que un centro no ve, no abre y no modifica datos de otro, ni
   usa sus sedes o productos. Es lo que sostiene el modelo de arriendo ante
   el jurado.
-- **147 commits** con «un commit, un cambio», contando el que actualiza este
-  documento: 70 de Sergio Daniel Coila Centeno y 77 de Andre Nicolas Huaroc
-  Condori. Andre firma ahora como «Warlocck»; `.mailmap` une esa identidad
+- **161 commits** con «un commit, un cambio» (10/12), contando el que
+  actualiza este documento: 79 de Sergio Daniel Coila Centeno y 82 de Andre
+  Nicolas Huaroc Condori. Andre firma ahora como «Warlocck»; `.mailmap` une esa identidad
   con la anterior, así que el recuento sale de `git shortlog -sn` (o de
   `--format=%aN`), no de `--format=%an`, que no aplica `.mailmap`.
 - Entorno de demostración reproducible con un comando y probado con nueve
   pruebas, incluida una que verifica que las credenciales publicadas funcionan.
-- 25/11: se suma **P02** (verificación en dos pasos: alta con QR y paso del código en el ingreso), así que son **26 de 29**. «Exportar» (P22) quedó como dos botones y un rango opcional dentro de P16, no como una pantalla propia; no se cuenta entre las 26. **P02 y los botones de P16 no se han recorrido todavía en un navegador**: pasaron `npm run lint` y `npm run build`, nada más.
+- 25/11: se suma **P02** (verificación en dos pasos: alta con QR y paso del código en el ingreso), así que son **26 de 29**. «Exportar» (P22) quedó como dos botones y un rango opcional dentro de P16, no como una pantalla propia; no se cuenta entre las 26. **10/12: P02 recorrida en un navegador**: el ingreso de `gerencia@` llega al alta con su QR y la recarga la conserva (Chromium sin ventana, con Playwright), y Andre completó a mano el alta y el ingreso con el código. **Los botones de exportación de P16 siguen sin recorrerse en un navegador.**
 - Frontend: **25 pantallas de las 29 diseñadas en la Práctica N.° 7 (P01, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17, P18, P19, P20, P21, P25, P26, P27, P28, P29)**, más la ventana de producto sobre P12, que no está en el diseño. El frontend no tiene pruebas automáticas; cada pantalla se comprobó con un recorrido en Playwright. La interfaz usa la paleta oficial de Artemisa (#3C5154, #57696D, #A1B5AC y blanco) declarada una sola vez como variables, y piezas comunes: tarjeta (`TarjetaSeccion`), iconos (`IconoTrazo`), marca (`MarcaArtemisa`) y barra superior con las secciones tomadas de las rutas. P01 y P04 se rediseñaron sobre esa base.
 - **Configuración de producción endurecida**: no arranca sin `DJANGO_SECRET_KEY`
   y `CLAVE_CIFRADO_CAMPOS` propias (ni vacías ni con el texto de la
@@ -240,6 +255,25 @@ Todos tienen ahora su regla en el servidor y sus pruebas:
   la base.
 
 Queda abierto: la edición de pacientes (ver la sección 6).
+
+### Encontrado y corregido el 10/12
+
+- **Bucle de redirecciones en el frontend.** Quien tenía dos sedes sin sede
+  elegida y un paso obligatorio pendiente (alta del segundo factor o
+  contraseña temporal) rebotaba entre ese paso y «elegir sede»: la página
+  quedaba en blanco y colgada. Pasaba con `gerencia@` en la demostración.
+  Ahora la sede se elige al terminar el paso.
+- **Factor activo sin secreto.** La versión de `cargar_demo` anterior a RF18
+  marcaba el factor de las cuentas administrativas como activo sin secreto:
+  ningún código valía y nadie podía reiniciarlas. Una restricción en la base
+  (`ck_usuario_factor_activo_con_secreto`, migración
+  `usuarios/0005_factor_activo_con_secreto`) lo impide, y la migración
+  devuelve esas cuentas al alta del factor.
+- **La base de desarrollo se saltaba la seguridad por fila.** En
+  `infra/docker-compose.yml`, `podo` era superusuario: en local fallaban las
+  pruebas de aislamiento entre centros y el orden por apellidos (collation
+  C). Ahora el contenedor crea `podo` sin privilegios y usa ICU `es-PE`, como
+  el pipeline. Un volumen anterior hay que recrearlo (ver `CLAUDE.md`).
 
 ## 6. Lo que hay que decidir
 

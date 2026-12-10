@@ -1,7 +1,7 @@
 {
   "fecha": "2026-11-25",
   "rama": "feat/rf16-rf07-rf18",
-  "commit": "ninguno: el trabajo está sin commit, como se pidió",
+  "commit": "ninguno el 25/11: el trabajo quedó sin commit, como se pidió. Después se hizo en 8238f4a (RF18), a5f7be9 (RF16) y d97027d (RF07), en la misma rama.",
   "entorno_de_verificacion": {
     "python": "3.12.13 (entorno creado con uv; el .venv del repositorio es 3.14 y no se usó)",
     "postgresql": "18 local, en un clúster temporal con collation ICU es-PE y el rol «podo» sin superusuario ni BYPASSRLS, como el pipeline. El pipeline usa PostgreSQL 17; Docker no está instalado en la máquina.",
