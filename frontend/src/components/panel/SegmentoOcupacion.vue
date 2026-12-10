@@ -80,7 +80,7 @@ const descripcion = computed(() => {
             <span class="proximos-columna" aria-hidden="true">
               <span v-if="dia.abierta" :style="{ height: ancho(dia.porcentaje) }" />
             </span>
-            <span class="proximos-dia" aria-hidden="true">{{ dia.semana }} {{ dia.numero }}</span>
+            <span class="proximos-dia" aria-hidden="true">{{ dia.semana }}<b>{{ dia.numero }}</b></span>
           </router-link>
         </li>
       </ol>
@@ -99,16 +99,16 @@ const descripcion = computed(() => {
 @media (max-width: 780px) { .ocupacion { grid-template-columns: minmax(0, 1fr); } }
 
 .progreso-jornada { height: .8rem; }
-.extremos { display: flex; justify-content: space-between; margin: .4rem 0 1.1rem; font-size: .78rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
-.muestra { width: .55rem; height: .55rem; border-radius: 50%; }
+.extremos { display: flex; justify-content: space-between; margin: .45rem 0 1.2rem; font-size: var(--texto-menor); color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.muestra { width: .7rem; height: .7rem; border-radius: 50%; }
 .muestra.agendado { background: var(--marca); }
 .muestra.libre { background: var(--borde); }
 
-.profesionales { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
-.profesionales li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .75rem; align-items: baseline; font-size: .92rem; }
-.nombre { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.valor { font-size: .82rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
-.profesionales .progreso { grid-column: 1 / -1; height: .4rem; }
+.profesionales { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
+.profesionales li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .75rem; align-items: baseline; font-size: var(--texto-base); }
+.nombre { min-width: 0; font-weight: 600; }
+.valor { font-size: var(--texto-menor); color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.profesionales .progreso { grid-column: 1 / -1; height: .5rem; }
 .profesionales .progreso > span { background: var(--oficial-medio); }
 
 /* Barras de los días siguientes. Un día cerrado se rellena con rayas y se
@@ -116,14 +116,14 @@ const descripcion = computed(() => {
 .titulo-proximos { margin-top: 1.6rem; }
 .proximos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem; }
 .proximos a {
-  display: grid; justify-items: center; gap: .3rem; padding: .4rem .2rem;
+  display: grid; justify-items: center; gap: .35rem; padding: .5rem .15rem;
   border-radius: var(--radio); text-decoration: none; color: var(--tinta);
   transition: background-color var(--transicion);
 }
 .proximos a:hover { background: var(--fondo); }
-.proximos-valor { font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.proximos-valor { font-size: var(--texto-menor); font-weight: 700; font-variant-numeric: tabular-nums; }
 .proximos-columna {
-  position: relative; width: 100%; max-width: 2.25rem; height: 4.5rem;
+  position: relative; width: 100%; max-width: 2.5rem; height: 5rem;
   border-radius: 6px; background: var(--fondo); overflow: hidden;
 }
 .proximos-columna span {
@@ -134,6 +134,7 @@ const descripcion = computed(() => {
   background: repeating-linear-gradient(135deg, var(--fondo) 0 4px, var(--borde) 4px 6px);
 }
 .cerrada .proximos-valor { color: var(--tinta-suave); }
-.proximos-dia { font-size: .75rem; color: var(--tinta-suave); text-transform: capitalize; }
+.proximos-dia { display: grid; justify-items: center; line-height: 1.2; font-size: var(--texto-menor); color: var(--tinta-suave); text-transform: capitalize; }
+.proximos-dia b { color: var(--tinta); }
 @keyframes crecer-alto { from { transform: scaleY(0); } }
 </style>

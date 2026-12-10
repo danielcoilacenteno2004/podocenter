@@ -32,6 +32,14 @@
   --aviso-borde: color-mix(in srgb, var(--aviso) 22%, var(--aviso-tenue));
   --ok-borde: color-mix(in srgb, var(--ok) 22%, var(--ok-tenue));
 
+  /* Escala de texto, pensada para leerse sin esfuerzo: nada de lo que
+     informa baja de --texto-menor (~15 px), el texto corrido va en
+     --texto-base (17 px) y las etiquetas no van en mayúsculas espaciadas,
+     que se leen peor que la letra normal. */
+  --texto-menor: .95rem;
+  --texto-base: 1.0625rem;
+  --texto-destacado: 1.3rem;
+
   --radio: 10px;
   --radio-tarjeta: 14px;
   --sombra: 0 1px 2px color-mix(in srgb, var(--tinta) 6%, transparent), 0 4px 16px color-mix(in srgb, var(--tinta) 6%, transparent);
@@ -99,7 +107,7 @@ main > .tarjeta + .tarjeta { margin-top: 1.25rem; }
   border-left: 4px solid var(--tono, var(--borde));
 }
 .recuadro > :is(h2, h3):first-child {
-  margin: 0 0 .3rem; font-size: .76rem; text-transform: uppercase; letter-spacing: .06em;
+  margin: 0 0 .3rem; font-size: var(--texto-menor); font-weight: 700;
   color: var(--tono, var(--tinta-suave));
 }
 .recuadro p { margin: 0; }
@@ -109,7 +117,7 @@ main > .tarjeta + .tarjeta { margin-top: 1.25rem; }
 /* Enlace de acción con flecha (cabeceras de tarjeta, «ver todo»). */
 .enlace-flecha {
   display: inline-flex; align-items: center; gap: .3rem;
-  font-size: .85rem; font-weight: 600; color: var(--marca); text-decoration: none;
+  font-size: var(--texto-menor); font-weight: 600; color: var(--marca); text-decoration: none;
 }
 .enlace-flecha:hover { text-decoration: underline; }
 .enlace-flecha svg { transition: transform var(--transicion); }
@@ -142,12 +150,12 @@ main > .tarjeta + .tarjeta { margin-top: 1.25rem; }
 @keyframes crecer { from { transform: scaleX(0); } }
 
 /* Título de un grupo dentro de una tarjeta («Por servicio», «Por profesional»). */
-.titulo-grupo { margin: 0 0 .6rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-suave); }
+.titulo-grupo { margin: 0 0 .7rem; font-size: var(--texto-base); font-weight: 700; color: var(--tinta); }
 
 /* Cifras breves en fila (etiqueta pequeña encima, valor debajo). */
 .datos-breves { display: flex; flex-wrap: wrap; gap: .75rem 2.25rem; margin: 0; }
-.datos-breves dt { display: flex; align-items: center; gap: .35rem; font-size: .76rem; font-weight: 600; color: var(--tinta-suave); }
-.datos-breves dd { margin: .15rem 0 0; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.datos-breves dt { display: flex; align-items: center; gap: .4rem; font-size: var(--texto-menor); font-weight: 600; color: var(--tinta-suave); }
+.datos-breves dd { margin: .15rem 0 0; font-size: var(--texto-destacado); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* --- formularios ------------------------------------------------------ */
 label { display: block; font-weight: 600; font-size: .88rem; margin-bottom: .3rem; }

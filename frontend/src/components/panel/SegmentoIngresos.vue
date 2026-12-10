@@ -69,19 +69,19 @@ const proporcion = (monto) => montoMaximo.value ? Number(monto) * 100 / montoMax
 </template>
 
 <style scoped>
-.confirmado { display: flex; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; margin-bottom: .5rem; font-size: .9rem; color: var(--tinta-suave); }
+.confirmado { display: flex; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; margin-bottom: .55rem; font-size: var(--texto-base); color: var(--tinta-suave); }
 .confirmado strong { color: var(--tinta); font-variant-numeric: tabular-nums; }
 .progreso { margin-bottom: 1.25rem; }
 .perdido dd { color: var(--alerta); }
 
 .titulo-grupo { margin-top: 1.4rem; }
-.servicios { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
-.servicios li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .25rem .75rem; align-items: baseline; font-size: .92rem; }
-.servicios a { font-weight: 600; color: var(--tinta); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.servicios { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: .85rem; }
+.servicios li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .25rem .75rem; align-items: baseline; font-size: var(--texto-base); }
+.servicios a { min-width: 0; font-weight: 600; color: var(--tinta); text-decoration: none; }
 .servicios a:hover { color: var(--marca); text-decoration: underline; }
-.servicio-citas { font-size: .8rem; color: var(--tinta-suave); }
+.servicio-citas { font-size: var(--texto-menor); color: var(--tinta-suave); }
 .servicio-monto { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
-.servicio-barra { grid-column: 1 / -1; height: 3px; border-radius: 999px; background: var(--fondo); overflow: hidden; }
+.servicio-barra { grid-column: 1 / -1; height: 5px; border-radius: 999px; background: var(--fondo); overflow: hidden; }
 .servicio-barra span { display: block; height: 100%; background: var(--oficial-claro); transition: width .5s var(--transicion); }
 
 .lista-move, .lista-enter-active, .lista-leave-active { transition: transform .35s var(--transicion), opacity .35s var(--transicion); }
