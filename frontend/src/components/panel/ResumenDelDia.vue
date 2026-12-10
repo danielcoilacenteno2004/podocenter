@@ -39,16 +39,27 @@ const ingreso = usarCifraAnimada(() => props.panel?.ingresos[claveIngreso.value]
 const ocupacion = usarCifraAnimada(() => props.panel?.ocupacion.porcentaje)
 
 const numero = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 1 })
-const puntos = (valor) => `${numero.format(valor)} pts`
+// Espacio de no separación (\u00a0): la cifra y su unidad no se parten en
+// dos líneas.
+const puntos = (valor) => `${numero.format(valor)}\u00a0pts`
+const porcentaje = (valor) => `${numero.format(valor)}\u00a0%`
 
-// «▲ 1,5 más que el promedio»; null si no hay con qué comparar.
-function comparar (actual, referencia, formato) {
+// «▲ 1,5 más que el promedio (0,8)». El promedio va entre paréntesis para que
+// la flecha se pueda comprobar; `formatoPromedio` existe porque en ocupación
+// la diferencia se dice en puntos y el promedio en porcentaje. Devuelve null
+// si no hay referencia, o si el día y el promedio son 0: «igual que el
+// promedio» sería cierto, pero no diría nada.
+function comparar (actual, referencia, formato, formatoPromedio = formato) {
   if (referencia === null || referencia === undefined) return null
-  const diferencia = Number(actual) - Number(referencia)
-  if (Math.abs(diferencia) < 0.05) return { flecha: '=', texto: 'igual que el promedio' }
+  const valor = Number(actual)
+  const promedio = Number(referencia)
+  if (valor === 0 && promedio === 0) return null
+  const diferencia = valor - promedio
+  const entreParentesis = `(${formatoPromedio(promedio)})`
+  if (Math.abs(diferencia) < 0.05) return { flecha: null, texto: `Igual que el promedio ${entreParentesis}` }
   return {
     flecha: diferencia > 0 ? '▲' : '▼',
-    texto: `${formato(Math.abs(diferencia))} ${diferencia > 0 ? 'más' : 'menos'} que el promedio`
+    texto: `${formato(Math.abs(diferencia))} ${diferencia > 0 ? 'más' : 'menos'} que el promedio ${entreParentesis}`
   }
 }
 
@@ -78,7 +89,7 @@ const cifras = computed(() => {
           etiqueta: 'Ocupación',
           valor: `${ocupacion.value.toFixed(1)} %`,
           detalle: 'de la capacidad vendida',
-          comparacion: comparar(medida.porcentaje, medida.referencia.porcentaje, puntos)
+          comparacion: comparar(medida.porcentaje, medida.referencia.porcentaje, puntos, porcentaje)
         }
       : { clave: 'ocupacion', etiqueta: 'Ocupación', valor: '—', detalle: medida.detalle, comparacion: null }
   ]
@@ -117,7 +128,8 @@ const notaComparacion = computed(() => {
           <dd class="valor">{{ cifra.valor }}</dd>
           <dd class="detalle">{{ cifra.detalle }}</dd>
           <dd v-if="cifra.comparacion" class="comparacion">
-            <span aria-hidden="true">{{ cifra.comparacion.flecha }}</span> {{ cifra.comparacion.texto }}
+            <span v-if="cifra.comparacion.flecha" aria-hidden="true">{{ cifra.comparacion.flecha }}</span>
+            {{ cifra.comparacion.texto }}
           </dd>
         </div>
       </template>
