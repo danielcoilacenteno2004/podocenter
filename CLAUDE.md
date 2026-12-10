@@ -55,6 +55,15 @@ de `apps.core.soporte_pruebas` deja una cuenta con el factor ya activo.
 `cargar_demo` borra y rehace el centro de demostración; con `--conservar` no
 toca nada si ya existe.
 
+La base de desarrollo, como el pipeline, conecta la aplicación con el rol
+`podo` **sin superusuario ni `BYPASSRLS`** y ordena con la collation ICU
+`es-PE` (`infra/postgres/rol-de-la-aplicacion.sh`). Un volumen creado antes
+del 10/12/2026 tiene a `podo` como superusuario: con él, las pruebas de
+aislamiento entre centros fallan y el orden por apellidos también. El script
+solo corre al crear el volumen, así que hay que recrearlo, lo que **borra la
+base local**: `docker compose -f infra/docker-compose.yml down -v`, luego
+`up -d`, `migrate` y `cargar_demo`.
+
 ## Python 3.12, no otra versión
 
 El proyecto **exige Python 3.12**. Es la versión de la imagen de producción
