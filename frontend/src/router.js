@@ -59,7 +59,14 @@ router.beforeEach((destino) => {
       destino.name !== 'segundo-factor') {
     return { name: 'segundo-factor' }
   }
-  if (sesion.autenticado && sesion.necesitaElegirSede && destino.name !== 'elegir-sede') {
+  // Mientras haya un paso obligatorio pendiente (contraseña temporal o alta
+  // del factor), la sede se elige después: exigirla aquí devolvería a quien
+  // tiene dos sedes a «elegir-sede», y las reglas de arriba lo regresarían,
+  // en un bucle de redirecciones que deja la página en blanco.
+  const pasoPendiente = sesion.usuario?.debe_cambiar_contrasena ||
+    sesion.usuario?.debe_activar_segundo_factor
+  if (sesion.autenticado && sesion.necesitaElegirSede && !pasoPendiente &&
+      destino.name !== 'elegir-sede') {
     return { name: 'elegir-sede' }
   }
   // El menú ya no muestra lo que el rol no permite; esto cubre a quien
