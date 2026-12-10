@@ -36,13 +36,13 @@ const esHoy = computed(() => fecha.value === hoy())
 </template>
 
 <style scoped>
-.navegador-dia { display: flex; align-items: center; gap: .35rem; }
-.navegador-dia input { width: auto; min-width: 0; padding-block: .45rem; }
+.navegador-dia { display: flex; align-items: center; gap: .35rem; min-width: 0; max-width: 100%; }
+.navegador-dia input { flex: 0 1 auto; width: auto; min-width: 0; height: 2.75rem; font-size: var(--texto-base); }
 .paso, .hoy {
-  display: grid; place-items: center; height: 2.35rem; padding: 0 .55rem;
+  display: grid; place-items: center; height: 2.75rem; padding: 0 .7rem;
   background: transparent; color: var(--marca); border-color: var(--borde);
 }
-.hoy { padding-inline: .9rem; font-size: .9rem; }
+.hoy { padding-inline: 1rem; font-size: var(--texto-base); }
 .paso:hover:not(:disabled), .hoy:hover:not(:disabled) { background: var(--marca-tenue); border-color: var(--oficial-claro); }
 
 /* Sobre la franja oscura: líneas y fondos de blanco translúcido. */

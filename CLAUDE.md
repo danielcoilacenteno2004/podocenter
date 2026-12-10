@@ -23,7 +23,7 @@ dicho de verdad.
 
 ```bash
 # base de datos
-docker compose -f infra/docker-compose.yml up -d        # PostgreSQL 17
+docker compose -f infra/docker-compose.yml up -d db     # PostgreSQL 17
 
 # backend
 python -m venv .venv && source .venv/bin/activate       # Python 3.12
@@ -47,8 +47,22 @@ Cuentas del entorno de demostración, todas con la contraseña `Podocenter2026`:
 | `k.zapata@piessanos.pe` | Podóloga (una sede) |
 | `plataforma@podocenter.pe` | Administrador de plataforma (`/admin/`) |
 
+Las dos cuentas administrativas exigen verificación en dos pasos (RF18) y
+`cargar_demo` las crea sin ella: en el primer ingreso piden escanear un QR
+con una aplicación autenticadora. En pruebas, `con_segundo_factor(usuario)`
+de `apps.core.soporte_pruebas` deja una cuenta con el factor ya activo.
+
 `cargar_demo` borra y rehace el centro de demostración; con `--conservar` no
 toca nada si ya existe.
+
+La base de desarrollo, como el pipeline, conecta la aplicación con el rol
+`podo` **sin superusuario ni `BYPASSRLS`** y ordena con la collation ICU
+`es-PE` (`infra/postgres/rol-de-la-aplicacion.sh`). Un volumen creado antes
+del 10/12/2026 tiene a `podo` como superusuario: con él, las pruebas de
+aislamiento entre centros fallan y el orden por apellidos también. El script
+solo corre al crear el volumen, así que hay que recrearlo, lo que **borra la
+base local**: `docker compose -f infra/docker-compose.yml down -v`, luego
+`up -d db`, `migrate` y `cargar_demo`.
 
 ## Python 3.12, no otra versión
 

@@ -39,16 +39,27 @@ const ingreso = usarCifraAnimada(() => props.panel?.ingresos[claveIngreso.value]
 const ocupacion = usarCifraAnimada(() => props.panel?.ocupacion.porcentaje)
 
 const numero = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 1 })
-const puntos = (valor) => `${numero.format(valor)} pts`
+// Espacio de no separación (\u00a0): la cifra y su unidad no se parten en
+// dos líneas.
+const puntos = (valor) => `${numero.format(valor)}\u00a0pts`
+const porcentaje = (valor) => `${numero.format(valor)}\u00a0%`
 
-// «▲ 1,5 más que el promedio»; null si no hay con qué comparar.
-function comparar (actual, referencia, formato) {
+// «▲ 1,5 más que el promedio (0,8)». El promedio va entre paréntesis para que
+// la flecha se pueda comprobar; `formatoPromedio` existe porque en ocupación
+// la diferencia se dice en puntos y el promedio en porcentaje. Devuelve null
+// si no hay referencia, o si el día y el promedio son 0: «igual que el
+// promedio» sería cierto, pero no diría nada.
+function comparar (actual, referencia, formato, formatoPromedio = formato) {
   if (referencia === null || referencia === undefined) return null
-  const diferencia = Number(actual) - Number(referencia)
-  if (Math.abs(diferencia) < 0.05) return { flecha: '=', texto: 'igual que el promedio' }
+  const valor = Number(actual)
+  const promedio = Number(referencia)
+  if (valor === 0 && promedio === 0) return null
+  const diferencia = valor - promedio
+  const entreParentesis = `(${formatoPromedio(promedio)})`
+  if (Math.abs(diferencia) < 0.05) return { flecha: null, texto: `Igual que el promedio ${entreParentesis}` }
   return {
     flecha: diferencia > 0 ? '▲' : '▼',
-    texto: `${formato(Math.abs(diferencia))} ${diferencia > 0 ? 'más' : 'menos'} que el promedio`
+    texto: `${formato(Math.abs(diferencia))} ${diferencia > 0 ? 'más' : 'menos'} que el promedio ${entreParentesis}`
   }
 }
 
@@ -78,7 +89,7 @@ const cifras = computed(() => {
           etiqueta: 'Ocupación',
           valor: `${ocupacion.value.toFixed(1)} %`,
           detalle: 'de la capacidad vendida',
-          comparacion: comparar(medida.porcentaje, medida.referencia.porcentaje, puntos)
+          comparacion: comparar(medida.porcentaje, medida.referencia.porcentaje, puntos, porcentaje)
         }
       : { clave: 'ocupacion', etiqueta: 'Ocupación', valor: '—', detalle: medida.detalle, comparacion: null }
   ]
@@ -117,7 +128,8 @@ const notaComparacion = computed(() => {
           <dd class="valor">{{ cifra.valor }}</dd>
           <dd class="detalle">{{ cifra.detalle }}</dd>
           <dd v-if="cifra.comparacion" class="comparacion">
-            <span aria-hidden="true">{{ cifra.comparacion.flecha }}</span> {{ cifra.comparacion.texto }}
+            <span v-if="cifra.comparacion.flecha" aria-hidden="true">{{ cifra.comparacion.flecha }}</span>
+            {{ cifra.comparacion.texto }}
           </dd>
         </div>
       </template>
@@ -134,7 +146,7 @@ const notaComparacion = computed(() => {
 
 <style scoped>
 .resumen {
-  --tenue: color-mix(in srgb, var(--blanco) 72%, transparent);
+  --tenue: color-mix(in srgb, var(--blanco) 86%, transparent);   /* 6.76:1 sobre #3C5154 (antes, 5.28:1) */
   --linea: color-mix(in srgb, var(--blanco) 16%, transparent);
   margin-bottom: 1.5rem; padding: clamp(1.5rem, 4vw, 2.25rem);
   border-radius: var(--radio-tarjeta); box-shadow: var(--sombra-alta);
@@ -144,9 +156,9 @@ const notaComparacion = computed(() => {
 .resumen::after { width: 34%; right: -4%; bottom: -45%; }
 
 .resumen-cabecera { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1.25rem 2rem; }
-.saludo { margin: 0 0 .2rem; color: var(--tenue); font-weight: 600; font-size: .92rem; }
+.saludo { margin: 0 0 .2rem; color: var(--tenue); font-weight: 600; font-size: var(--texto-base); }
 h1 { margin: 0; color: var(--blanco); font-size: clamp(1.6rem, 3vw, 2rem); letter-spacing: -.02em; }
-.dia { margin: .3rem 0 0; color: var(--tenue); }
+.dia { margin: .3rem 0 0; color: var(--tenue); font-size: var(--texto-base); }
 .dia::first-letter { text-transform: uppercase; }
 
 .cifras {
@@ -155,19 +167,19 @@ h1 { margin: 0; color: var(--blanco); font-size: clamp(1.6rem, 3vw, 2rem); lette
 }
 .cifra { min-width: 0; padding-right: 1.5rem; }
 .cifra + .cifra { padding-left: 1.5rem; border-left: 1px solid var(--linea); }
-.cifra dt { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); }
+.cifra dt { font-size: var(--texto-base); font-weight: 600; color: var(--tenue); }
 .cifra .valor {
-  margin: .35rem 0 0; font-size: clamp(1.8rem, 3.6vw, 2.5rem); font-weight: 700; line-height: 1.1;
+  margin: .35rem 0 0; font-size: clamp(2.1rem, 4vw, 2.8rem); font-weight: 700; line-height: 1.1;
   letter-spacing: -.02em; font-variant-numeric: tabular-nums;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.cifra .detalle { margin: .25rem 0 0; font-size: .88rem; color: var(--tenue); }
+.cifra .detalle { margin: .3rem 0 0; font-size: var(--texto-base); color: var(--tenue); }
 .cifra .comparacion {
-  display: inline-block; margin: .6rem 0 0; padding: .15rem .55rem; border-radius: 999px;
-  font-size: .78rem; font-weight: 600; color: var(--blanco);
+  display: inline-block; margin: .6rem 0 0; padding: .2rem .7rem; border-radius: 999px;
+  font-size: var(--texto-menor); font-weight: 600; color: var(--blanco);
   background: color-mix(in srgb, var(--blanco) 12%, transparent);
 }
-.nota-comparacion { margin: 1.1rem 0 0; font-size: .78rem; color: var(--tenue); }
+.nota-comparacion { margin: 1.25rem 0 0; font-size: var(--texto-menor); color: var(--tenue); }
 .cifra .esqueleto { width: 60%; height: 2.4rem; margin: .45rem 0 0; background: color-mix(in srgb, var(--blanco) 12%, transparent); }
 /* El brillo del esqueleto está pensado para fondo claro; sobre la franja
    oscura se atenúa para que no destaque más que las cifras. */

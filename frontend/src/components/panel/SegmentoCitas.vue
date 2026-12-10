@@ -102,25 +102,25 @@ const ficha = (cita) => ({ name: 'ficha-paciente', params: { pacienteId: cita.pa
 </template>
 
 <style scoped>
-.estados { margin: 0 0 1.1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.1rem; font-size: .88rem; color: var(--tinta-suave); }
+.estados { margin: 0 0 1.1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.25rem; font-size: var(--texto-base); color: var(--tinta-suave); }
 .estados strong { color: var(--tinta); }
 .estados > span { display: flex; align-items: center; gap: .4rem; }
 .estados b { color: var(--tinta); font-variant-numeric: tabular-nums; }
-.estados .cero { opacity: .5; }
-.punto { width: .5rem; height: .5rem; border-radius: 50%; background: var(--tono); }
+.punto { width: .65rem; height: .65rem; border-radius: 50%; background: var(--tono); }
+/* Un estado en cero se distingue por el punto hueco, no por atenuar el
+   texto: con opacidad bajaba del contraste mínimo. */
+.estados .cero .punto { background: transparent; box-shadow: inset 0 0 0 2px var(--tono); }
 
 /* Fila de una cita: hora, paciente con servicio y profesional, y acción. */
 .lista-citas { list-style: none; margin: 0; padding: 0; }
-.lista-citas li { min-width: 0; display: flex; align-items: center; gap: .75rem; padding: .55rem 0; }
+.lista-citas li { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; padding: .7rem 0; }
 .lista-citas li + li { border-top: 1px solid var(--borde); }
-.hora { flex: none; width: 4.6rem; font-size: .88rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.datos { min-width: 0; display: grid; line-height: 1.3; }
-.datos small, .paciente { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.paciente { font-size: .92rem; font-weight: 600; }
-.paciente { color: var(--tinta); text-decoration: none; }
+.hora { flex: none; width: 5.6rem; font-size: var(--texto-base); font-weight: 700; font-variant-numeric: tabular-nums; }
+.datos { flex: 1 1 9rem; min-width: 0; display: grid; gap: .1rem; line-height: 1.35; }
+.paciente { font-size: var(--texto-base); font-weight: 600; color: var(--tinta); text-decoration: none; }
 .paciente:hover { color: var(--marca); text-decoration: underline; }
-.datos small { font-size: .8rem; color: var(--tinta-suave); }
-.lista-citas .enlace-flecha { margin-left: auto; flex: none; font-size: .82rem; }
+.datos small { font-size: var(--texto-menor); color: var(--tinta-suave); }
+.lista-citas .enlace-flecha { margin-left: auto; flex: none; }
 
 /* La que ya empezó y la próxima se destacan con la barra de marca a la
    izquierda; la que está en curso, además, con fondo. */
@@ -131,11 +131,12 @@ const ficha = (cita) => ({ name: 'ficha-paciente', params: { pacienteId: cita.pa
 .siguientes li.en-curso { background: var(--marca-tenue); }
 .siguientes li.en-curso + li, .siguientes li.proxima + li { border-top-color: transparent; }
 
-.mas { display: inline-block; margin-top: .4rem; font-size: .85rem; color: var(--tinta-suave); }
+.mas { display: inline-block; margin-top: .5rem; font-size: var(--texto-menor); color: var(--tinta-suave); }
+.ayuda { font-size: var(--texto-menor); }
 .mas:hover { color: var(--marca); }
 
 .siguientes + .recuadro, .mas + .recuadro { margin-top: 1rem; }
-.recuadro .lista-citas li { padding: .4rem 0; }
+.recuadro .lista-citas li { padding: .5rem 0; }
 .recuadro .lista-citas li + li { border-top-color: color-mix(in srgb, var(--aviso) 18%, transparent); }
 .recuadro .enlace-flecha { color: var(--aviso); }
 </style>

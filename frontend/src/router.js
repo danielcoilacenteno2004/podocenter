@@ -29,6 +29,8 @@ const rutas = [
   { path: '/centros', name: 'centros', component: () => import('./views/CentrosView.vue'), meta: { roles: ['ADMIN_PLATAFORMA'], menu: 'Centros clientes' } },
   // P21: la misma plantilla para la falta de permiso y para la ruta inexistente.
   { path: '/perfil', name: 'perfil', component: () => import('./views/PerfilView.vue') },
+  // P02 (alta): verificación en dos pasos, obligatoria para los roles administrativos.
+  { path: '/segundo-factor', name: 'segundo-factor', component: () => import('./views/SegundoFactorView.vue') },
   { path: '/sin-permiso', name: 'sin-permiso', component: () => import('./views/ErrorView.vue'), props: { codigo: 403 } },
   { path: '/:rutaNoEncontrada(.*)*', name: 'error', component: () => import('./views/ErrorView.vue'), props: { codigo: 404 }, meta: { publica: true } }
 ]
@@ -51,7 +53,20 @@ router.beforeEach((destino) => {
   if (sesion.usuario?.debe_cambiar_contrasena && destino.name !== 'perfil') {
     return { name: 'perfil' }
   }
-  if (sesion.autenticado && sesion.necesitaElegirSede && destino.name !== 'elegir-sede') {
+  // RF18: un rol administrativo sin segundo factor solo puede darlo de alta;
+  // el servidor rechaza todo lo demás con «segundo-factor-pendiente».
+  if (sesion.usuario?.debe_activar_segundo_factor && !sesion.usuario?.debe_cambiar_contrasena &&
+      destino.name !== 'segundo-factor') {
+    return { name: 'segundo-factor' }
+  }
+  // Mientras haya un paso obligatorio pendiente (contraseña temporal o alta
+  // del factor), la sede se elige después: exigirla aquí devolvería a quien
+  // tiene dos sedes a «elegir-sede», y las reglas de arriba lo regresarían,
+  // en un bucle de redirecciones que deja la página en blanco.
+  const pasoPendiente = sesion.usuario?.debe_cambiar_contrasena ||
+    sesion.usuario?.debe_activar_segundo_factor
+  if (sesion.autenticado && sesion.necesitaElegirSede && !pasoPendiente &&
+      destino.name !== 'elegir-sede') {
     return { name: 'elegir-sede' }
   }
   // El menú ya no muestra lo que el rol no permite; esto cubre a quien

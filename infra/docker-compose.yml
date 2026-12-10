@@ -4,11 +4,18 @@ services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: podocenter
-      POSTGRES_USER: podo
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-podo}
+      # El superusuario de la imagen solo administra el contenedor. La
+      # aplicación y las pruebas entran con «podo», que crea el script de
+      # infra/postgres/ sin privilegios para saltarse la seguridad por fila.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:-postgres}
+      PODO_PASSWORD: ${POSTGRES_PASSWORD:-podo}
+      # Orden alfabético en español («Álvarez» va con la A). La imagen
+      # Alpine ordenaría en C, distinto del pipeline y de la producción.
+      POSTGRES_INITDB_ARGS: --locale-provider=icu --icu-locale=es-PE
     volumes:
       - datos_postgres:/var/lib/postgresql/data
+      - ./postgres/rol-de-la-aplicacion.sh:/docker-entrypoint-initdb.d/01-rol-de-la-aplicacion.sh:ro
     ports:
       - "5432:5432"
     healthcheck:
